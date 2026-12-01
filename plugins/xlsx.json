@@ -2,10 +2,10 @@
   "id": "xlsx",
   "name": "Excel 表格",
   "description": "Excel 单个工作簿（.xlsx）：WorkStudio 新插件框架 + GenOffice Sheets 页面层。命令读写，字节只由引擎产生。",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "repo": "https://github.com/Work-Agent/WorkOffice",
-  "source": "https://github.com/Work-Agent/WorkOffice/releases/download/v0.3.1/xlsx-0.3.1.zip",
-  "sha256": "d88672cc2ef28e742989fc672e17bdd50be508c5ad861fb6281486380fac0b0b",
+  "source": "https://github.com/Work-Agent/WorkOffice/releases/download/v0.3.2/xlsx-0.3.2.zip",
+  "sha256": "9eefb67730a1f0aae1ffc665105649c1d039c311d2c0898305a38a5aec8224ef",
   "icon": "table",
   "category": "表格",
   "tags": [
