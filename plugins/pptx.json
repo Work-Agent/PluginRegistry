@@ -2,10 +2,10 @@
   "id": "pptx",
   "name": "PowerPoint 演示文稿",
   "description": "PowerPoint 演示文稿（.pptx）：WorkStudio SDK 文档页插件。打开才写，助手写经页面队列。",
-  "version": "0.3.2",
+  "version": "0.3.4",
   "repo": "https://github.com/Work-Agent/WorkOffice",
-  "source": "https://github.com/Work-Agent/WorkOffice/releases/download/v0.3.2/pptx-0.3.2.zip",
-  "sha256": "701b3a7203517269bb6f3a5b3d198193d96485f32444ed837ed526f02ab5886d",
+  "source": "https://github.com/Work-Agent/WorkOffice/releases/download/v0.3.4/pptx-0.3.4.zip",
+  "sha256": "b608a993719cb0dcaf006535a9ec87a7e20e2246e55a03ec2b09855c7a7f67ca",
   "icon": "list",
   "category": "演示",
   "tags": [

@@ -2,10 +2,10 @@
   "id": "docx",
   "name": "Word 文档",
   "description": "Word 文档（.docx）：WorkStudio SDK 文档页插件。页面打开才写，Agent 写经页面队列。",
-  "version": "0.3.2",
+  "version": "0.3.4",
   "repo": "https://github.com/Work-Agent/WorkOffice",
-  "source": "https://github.com/Work-Agent/WorkOffice/releases/download/v0.3.2/docx-0.3.2.zip",
-  "sha256": "20dee932302e391998e29d05e2959df4abbe26b5c42789c1d0bbb51945d6a5a7",
+  "source": "https://github.com/Work-Agent/WorkOffice/releases/download/v0.3.4/docx-0.3.4.zip",
+  "sha256": "34ebd6ab586d96920620fad06bcd57a80e45ed5394712c28f50c0848f3caf77e",
   "icon": "file-text",
   "category": "文档",
   "tags": [
