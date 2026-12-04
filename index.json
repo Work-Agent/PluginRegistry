@@ -23,10 +23,10 @@
       "id": "email",
       "name": "邮件",
       "description": "IMAP 同步、SMTP 发信与本地缓存的 WorkStudio 邮件插件",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "repo": "https://github.com/Work-Agent/WorkEmail",
-      "source": "https://github.com/Work-Agent/WorkEmail/releases/download/v0.2.1/email-0.2.1.zip",
-      "sha256": "affa388b803f56a910adaf7b5f12ab61784477e28bb551ce3634b5126409b3be",
+      "source": "https://github.com/Work-Agent/WorkEmail/releases/download/v0.2.2/email-0.2.2.zip",
+      "sha256": "8466f943d6e9fbd69a4a2d1b95cac0f23e391374f5b345da1a521728bf54df98",
       "icon": "messages",
       "category": "效率",
       "tags": [
