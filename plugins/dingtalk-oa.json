@@ -2,10 +2,10 @@
   "id": "dingtalk-oa",
   "name": "钉钉审批",
   "description": "在 WorkStudio 中查看钉钉待办和附件、发起申请，并确认单笔或批量审批。",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "repo": "https://github.com/Work-Agent/WorkDingTalk",
-  "source": "https://github.com/Work-Agent/WorkDingTalk/releases/download/v0.2.0/dingtalk-oa-0.2.0.zip",
-  "sha256": "6f44687889ed556e07aeb86d97487fee030a3478d64535a2d9f10cbb34b1d346",
+  "source": "https://github.com/Work-Agent/WorkDingTalk/releases/download/v0.2.1/dingtalk-oa-0.2.1.zip",
+  "sha256": "9d75b806ab6f1b0604ea6d496a40d0b3660d77f1292786835848d52e778691df",
   "icon": "clipboard-list",
   "category": "效率",
   "tags": [
