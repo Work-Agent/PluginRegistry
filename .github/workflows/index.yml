@@ -5,23 +5,30 @@ on:
     branches: [main]
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: index
-  cancel-in-progress: true
 
 jobs:
   build:
     if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      published_sha: ${{ steps.publish.outputs.sha }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # 连续合并时，从当前 main 重新生成完整索引。
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 20
       - run: node scripts/build-index.mjs --write
       - name: Commit index and README
+        id: publish
         run: |
           if git diff --quiet index.json README.md; then
             echo "index.json 与 README.md 已是最新"
@@ -31,4 +38,32 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add index.json README.md
           git commit -m "chore: update index.json and README plugin list"
-          git push
+          git push origin HEAD:main
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  notify:
+    name: Announce published plugins in DingTalk
+    needs: build
+    if: needs.build.outputs.published_sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.build.outputs.published_sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Send release announcement
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          DINGTALK_RELEASE_APP_KEY: ${{ secrets.DINGTALK_RELEASE_APP_KEY }}
+          DINGTALK_RELEASE_APP_SECRET: ${{ secrets.DINGTALK_RELEASE_APP_SECRET }}
+          DINGTALK_RELEASE_GROUP_ID: ${{ secrets.DINGTALK_RELEASE_GROUP_ID }}
+          DINGTALK_RELEASE_ROBOT_CODE: ${{ secrets.DINGTALK_RELEASE_ROBOT_CODE }}
+        run: |
+          PREVIOUS_INDEX="$RUNNER_TEMP/previous-plugin-index.json"
+          git show HEAD^:index.json > "$PREVIOUS_INDEX"
+          node scripts/notify-dingtalk.mjs "$PREVIOUS_INDEX"
