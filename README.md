@@ -7,10 +7,11 @@ WorkStudio 的可安装插件清单。应用读取本仓库的 [`index.json`](in
 下表由 `npm run index` 根据 `plugins/*.json` 生成，请勿手工编辑标记区间内的内容。
 
 <!-- plugins:start -->
-> 共 8 个插件，按 id 排序；版本号链接到 zip，仓库链接到源码。安装入口是 [`index.json`](index.json)。
+> 共 9 个插件，按 id 排序；版本号链接到 zip，仓库链接到源码。安装入口是 [`index.json`](index.json)。
 
 | 插件 | 说明 | 版本 | 分类 | 标签 | 仓库 |
 | --- | --- | --- | --- | --- | --- |
+| **钉钉审批**<br>`dingtalk-oa` | 在 WorkStudio 中查看钉钉待办和附件、发起申请，并确认单笔或批量审批。 | [0.2.1](<https://github.com/Work-Agent/WorkDingTalk/releases/download/v0.2.1/dingtalk-oa-0.2.1.zip>) | 效率 | <code>dingtalk</code> <code>approval</code> <code>agent</code> | [Work-Agent/WorkDingTalk](<https://github.com/Work-Agent/WorkDingTalk>) |
 | **Word 文档** <code>内置</code><br>`docx` | Word 文档（.docx）：WorkStudio SDK 文档页插件。页面打开才写，Agent 写经页面队列。 | [0.3.5](<https://github.com/Work-Agent/WorkOffice/releases/download/v0.3.5/docx-0.3.5.zip>) | 文档 | <code>docx</code> <code>word</code> <code>editor</code> <code>agent</code> | [Work-Agent/WorkOffice](<https://github.com/Work-Agent/WorkOffice>) |
 | **邮件** <code>内置</code><br>`email` | IMAP 同步、SMTP 发信与本地缓存的 WorkStudio 邮件插件 | [0.2.2](<https://github.com/Work-Agent/WorkEmail/releases/download/v0.2.2/email-0.2.2.zip>) | 效率 | <code>email</code> <code>imap</code> <code>smtp</code> <code>mail</code> <code>inbox</code> | [Work-Agent/WorkEmail](<https://github.com/Work-Agent/WorkEmail>) |
 | **HTML 编辑器** <code>内置</code><br>`html-editor` | HTML 编辑器：源码编辑、分屏预览与保存 | [0.1.0](<https://github.com/Work-Agent/HTMLEditor/releases/download/v0.1.0/html-editor-0.1.0.zip>) | 开发 | <code>html</code> <code>editor</code> <code>preview</code> | [Work-Agent/HTMLEditor](<https://github.com/Work-Agent/HTMLEditor>) |
