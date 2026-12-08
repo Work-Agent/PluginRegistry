@@ -32,6 +32,34 @@ WorkStudio 的可安装插件清单。应用读取本仓库的 [`index.json`](in
 
 内置资格由插件注册表决定：`index.json` 中的 `builtin` 按注册表白名单自动注入，`plugins/*.json` 不能声明该字段。
 
+## 钉钉发布通知
+
+公开的 `index.json` 包含新上架或升级的正式版本后，索引工作流给钉钉群发一条通知。同一批多个插件合并到同一条消息。消息包含注册表中的 ZIP 下载地址、版本变化、使用摘要和文档链接。群成员可以在 WorkStudio 打开「插件」，点「刷新」后安装或更新。
+
+插件作者维护两处内容。
+
+- 在该版本的 GitHub Release 写 `## 版本更新`，列出用户能感知的变化。工作流也识别 GitHub 自动生成的 `## What's Changed`。
+- 在插件仓库的 README 写 `## 使用介绍` 和 `## 使用场景`。使用介绍写一段操作入口或步骤，使用场景写两到三条可直接尝试的例子。群消息优先摘录发布标签的 README，若缺少任一节则读取默认分支。缺少使用介绍时取注册表描述，缺少场景时保留文档链接。
+
+在目标企业群添加已发布的钉钉企业内部应用机器人，并给应用开通「企业内机器人发送消息权限」。在本仓库的 GitHub Actions 配置以下值。
+
+| 类型 | 名称 | 值 |
+| --- | --- | --- |
+| Secret | `DINGTALK_RELEASE_APP_KEY` | 企业内部应用的 AppKey |
+| Secret | `DINGTALK_RELEASE_APP_SECRET` | 企业内部应用的 AppSecret |
+| Secret | `DINGTALK_RELEASE_GROUP_ID` | 目标群的 `openConversationId` |
+| Secret（可选） | `DINGTALK_RELEASE_ROBOT_CODE` | 默认取 AppKey，可以指定应用的机器人编码 |
+
+未配置凭证和目标群时，工作流在 Actions 摘要显示预览。钉钉明确返回失败时，可在 Actions 重跑失败的通知任务。遇到发送超时或缺少回执，先检查群消息，再决定是否重跑。
+
+本地可将变更前的索引保存为文件，生成当前索引后预览群消息。
+
+```bash
+git show HEAD:index.json > /tmp/workstudio-previous-index.json
+npm run index
+node scripts/notify-dingtalk.mjs /tmp/workstudio-previous-index.json --preview
+```
+
 ## 条目格式
 
 ```json
