@@ -3,6 +3,7 @@ name: index
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -67,3 +68,42 @@ jobs:
           PREVIOUS_INDEX="$RUNNER_TEMP/previous-plugin-index.json"
           git show HEAD^:index.json > "$PREVIOUS_INDEX"
           node scripts/notify-dingtalk.mjs "$PREVIOUS_INDEX"
+
+  mirror:
+    name: Mirror published index to COS
+    needs: build
+    # 索引真正变化才镜像；手动 dispatch 用来重跑或修复镜像。
+    if: needs.build.outputs.published_sha != '' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # 连续合并时按顺序镜像，避免旧索引覆盖新索引。
+    concurrency:
+      group: plugin-mirror
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.build.outputs.published_sha || 'main' }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      # 镜像脚本只有一份，放在应用仓库；这里安装它需要的两个依赖。
+      - name: Install mirror dependencies
+        run: npm install --prefix "$RUNNER_TEMP/mirror" --no-package-lock --no-audit --no-fund --ignore-scripts cos-nodejs-sdk-v5 undici
+      - name: Fetch mirror script
+        run: |
+          mkdir -p "$RUNNER_TEMP/mirror/scripts"
+          curl -fsSL --retry 3 --max-time 30 \
+            https://raw.githubusercontent.com/Work-Agent/WorkStudio/main/scripts/plugin-mirror.mjs \
+            -o "$RUNNER_TEMP/mirror/scripts/plugin-mirror.mjs"
+      - name: Mirror
+        env:
+          COS_SECRET_ID: ${{ secrets.COS_SECRET_ID }}
+          COS_SECRET_KEY: ${{ secrets.COS_SECRET_KEY }}
+        run: |
+          if [ -z "$COS_SECRET_ID" ] || [ -z "$COS_SECRET_KEY" ]; then
+            echo "::error::缺少 COS_SECRET_ID / COS_SECRET_KEY：把组织级密钥的可见仓库加上 Work-Agent/PluginRegistry，或在本仓库新建同名 secret"
+            exit 1
+          fi
+          node "$RUNNER_TEMP/mirror/scripts/plugin-mirror.mjs" --registry index.json
