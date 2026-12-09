@@ -40,6 +40,11 @@
       "pattern": "^https://",
       "description": "插件源码仓库，用于审计"
     },
+    "readme": {
+      "type": "string",
+      "pattern": "^https://",
+      "description": "使用说明（Markdown 原文）的 https 链接，应用打开详情时按需拉取"
+    },
     "icon": {
       "type": "string",
       "maxLength": 64

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { loadValidEntries, verifyArtifact } from './lib.mjs';
+import { loadValidEntries, verifyArtifact, verifyReadme } from './lib.mjs';
 
 const verifyArtifacts = process.argv.includes('--verify-artifacts');
 const { entries, errors } = await loadValidEntries();
@@ -20,6 +20,16 @@ if (verifyArtifacts) {
     } catch (error) {
       console.error(`失败：${error.message}`);
       process.exitCode = 1;
+    }
+    if (entry.readme) {
+      process.stdout.write(`verify ${entry.id} readme … `);
+      try {
+        await verifyReadme(entry);
+        console.log('ok');
+      } catch (error) {
+        console.error(`失败：${error.message}`);
+        process.exitCode = 1;
+      }
     }
   }
 }

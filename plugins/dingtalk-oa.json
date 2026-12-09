@@ -4,6 +4,7 @@
   "description": "在 WorkStudio 查看钉钉审批总览、待办和附件，跟进审批节点与耗时，发起申请并处理单笔或批量审批。",
   "version": "0.2.3",
   "repo": "https://github.com/Work-Agent/WorkDingTalk",
+  "readme": "https://raw.githubusercontent.com/Work-Agent/WorkDingTalk/main/README.md",
   "source": "https://github.com/Work-Agent/WorkDingTalk/releases/download/v0.2.3/dingtalk-oa-0.2.3.zip",
   "sha256": "bdf80f28b0d4b2a9f4493b9a56bc3ac3d90cf60a5e3dd47834a6d53a90ba384a",
   "icon": "clipboard-list",

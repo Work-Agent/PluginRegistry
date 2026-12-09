@@ -36,6 +36,7 @@ const ENTRY_FIELDS = new Set([
   'source',
   'sha256',
   'repo',
+  'readme',
   'icon',
   'category',
   'tags',
@@ -122,6 +123,14 @@ export function validateEntry(entry, file) {
   if (entry.repo !== undefined) {
     if (typeof entry.repo !== 'string' || !/^https:\/\//.test(entry.repo)) {
       fail('repo 必须是 https URL');
+    }
+  }
+  if (entry.readme !== undefined) {
+    if (
+      typeof entry.readme !== 'string' ||
+      !/^https:\/\//.test(entry.readme)
+    ) {
+      fail('readme 必须是 Markdown 原文的 https 链接');
     }
   }
   if (entry.icon !== undefined && typeof entry.icon !== 'string') {
@@ -298,5 +307,39 @@ export async function verifyArtifact(entry) {
   const actual = hash.digest('hex');
   if (actual !== entry.sha256) {
     throw new Error(`sha256 不匹配：期望 ${entry.sha256}，实际 ${actual}`);
+  }
+}
+
+/**
+ * 校验 readme 链接可用：必须是 Markdown 原文，不能是 HTML 页面，
+ * 且不超过 256KB（与客户端按需拉取的上限一致）。
+ */
+export async function verifyReadme(entry) {
+  const response = await fetch(entry.readme, {
+    headers: { 'User-Agent': 'workstudio-plugin-registry' },
+    signal: AbortSignal.timeout(60_000),
+    redirect: 'follow',
+  });
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
+  }
+  const type = (response.headers.get('content-type') ?? '').toLowerCase();
+  if (type.includes('text/html')) {
+    throw new Error('readme 指向了 HTML 页面');
+  }
+  const length = Number(response.headers.get('content-length') ?? '0');
+  if (length > 256 * 1024) {
+    throw new Error(`readme 超过 256KB：${length}`);
+  }
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  if (bytes.byteLength > 256 * 1024) {
+    throw new Error('readme 超过 256KB');
+  }
+  const head = new TextDecoder()
+    .decode(bytes.subarray(0, 256))
+    .trimStart()
+    .toLowerCase();
+  if (head.startsWith('<!doctype html') || head.startsWith('<html')) {
+    throw new Error('readme 是 HTML 页面');
   }
 }
