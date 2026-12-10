@@ -21,6 +21,7 @@ export const BUILTIN_PLUGIN_IDS = new Set([
   'markdown-editor',
   'pdf',
   'pptx',
+  'search',
   'text-editor',
   'xlsx',
 ]);
