@@ -2,88 +2,10 @@ name: auto-merge
 
 on:
   pull_request_target:
-    types: [opened, synchronize, reopened, ready_for_review]
-  # 支持手动复跑：改完配置后可对已有 PR 重新判定，不必推送空提交。
-  workflow_dispatch:
-    inputs:
-      pr:
-        description: 要重新判定的 PR 编号
-        required: true
-
-permissions:
-  contents: write
-  pull-requests: write
-
-concurrency:
-  # 用 github.event.inputs 而不是 inputs：inputs 上下文只在 workflow_dispatch 下存在，
-  # 放在 pull_request_target 触发的运行里会让工作流启动失败。
-  group: auto-merge-${{ github.event.pull_request.number || github.event.inputs.pr }}
-  cancel-in-progress: true
 
 jobs:
   auto-merge:
     name: auto-merge
     runs-on: ubuntu-latest
-    env:
-      # pull_request_target 与手动触发共用同一个 PR 编号。
-      PR_NUMBER: ${{ github.event.pull_request.number || github.event.inputs.pr }}
     steps:
-      # 只 checkout base 分支；PR 内容通过 API 读取，不执行 PR 代码。
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.pull_request.base.sha }}
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-
-      - name: Check App secrets
-        id: app-secrets
-        env:
-          APP_CLIENT_ID: ${{ secrets.REGISTRY_APP_CLIENT_ID || vars.REGISTRY_APP_CLIENT_ID }}
-          APP_PRIVATE_KEY: ${{ secrets.REGISTRY_APP_PRIVATE_KEY }}
-        run: |
-          if [ -z "$APP_CLIENT_ID" ] || [ -z "$APP_PRIVATE_KEY" ]; then
-            echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Auto-merge disabled: missing REGISTRY_APP_CLIENT_ID / REGISTRY_APP_PRIVATE_KEY."
-          else
-            echo "available=true" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Create Registry app token
-        id: app
-        if: steps.app-secrets.outputs.available == 'true'
-        uses: actions/create-github-app-token@v3
-        with:
-          client-id: ${{ secrets.REGISTRY_APP_CLIENT_ID || vars.REGISTRY_APP_CLIENT_ID }}
-          private-key: ${{ secrets.REGISTRY_APP_PRIVATE_KEY }}
-          owner: Work-Agent
-          repositories: PluginRegistry
-          permission-contents: write
-          permission-pull-requests: write
-
-      # 作者是否 bot、是否 fork、条目内容是否可信，全部在脚本里判定；
-      # 工作流本身只负责取 token 和执行合并，不再重复写这些条件。
-      - name: Check auto-merge eligibility
-        id: eligible
-        if: steps.app-secrets.outputs.available == 'true'
-        env:
-          GITHUB_TOKEN: ${{ steps.app.outputs.token }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-        run: node scripts/auto-merge-eligible.mjs
-
-      - name: Merge pull request
-        if: steps.app-secrets.outputs.available == 'true' && steps.eligible.outputs.eligible == 'true'
-        env:
-          GH_TOKEN: ${{ steps.app.outputs.token }}
-        run: |
-          set -euo pipefail
-          # main 没有必需检查，--auto 与直接合并等价，但要求仓库开启
-          # Allow auto-merge；这里直接 squash 合并，少一个前置配置。
-          gh pr merge "$PR_NUMBER" --repo "${{ github.repository }}" --squash
-
-      - name: Manual review required
-        if: steps.app-secrets.outputs.available != 'true' || steps.eligible.outputs.eligible != 'true'
-        run: |
-          echo "Manual review required: ${{ steps.eligible.outputs.reason }}"
-          echo "**Manual review required:** ${{ steps.eligible.outputs.reason }}" >> "$GITHUB_STEP_SUMMARY"
+      - run: echo probe
