@@ -15,7 +15,9 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: auto-merge-${{ github.event.pull_request.number || inputs.pr }}
+  # 用 github.event.inputs 而不是 inputs：inputs 上下文只在 workflow_dispatch 下存在，
+  # 放在 pull_request_target 触发的运行里会让工作流启动失败。
+  group: auto-merge-${{ github.event.pull_request.number || github.event.inputs.pr }}
   cancel-in-progress: true
 
 jobs:
@@ -24,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # pull_request_target 与手动触发共用同一个 PR 编号。
-      PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr }}
+      PR_NUMBER: ${{ github.event.pull_request.number || github.event.inputs.pr }}
     steps:
       # 只 checkout base 分支；PR 内容通过 API 读取，不执行 PR 代码。
       - uses: actions/checkout@v7
