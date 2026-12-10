@@ -64,15 +64,17 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: node scripts/auto-merge-eligible.mjs
 
-      - name: Enable auto-merge
+      - name: Merge pull request
         if: steps.app-secrets.outputs.available == 'true' && steps.eligible.outputs.eligible == 'true'
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
         run: |
           set -euo pipefail
+          # main 没有必需检查，--auto 与直接合并等价，但要求仓库开启
+          # Allow auto-merge；这里直接 squash 合并，少一个前置配置。
           gh pr merge "${{ github.event.pull_request.number }}" \
             --repo "${{ github.repository }}" \
-            --squash --auto
+            --squash
 
       - name: Disable stale auto-merge
         if: steps.app-secrets.outputs.available == 'true' && steps.eligible.outputs.eligible != 'true'

@@ -29,7 +29,7 @@ WorkStudio 的可安装插件清单。应用读取本仓库的 [`index.json`](in
 3. 新增或更新 `plugins/<id>.json`；
 4. 提交 PR，CI 会自动校验。
 
-新插件需要人工 review；已有插件更新 `version` / `source` / `sha256` 且校验通过后会自动合并。第一方插件可以在各自的 release workflow 中自动提交更新。
+新插件需要人工 review；已有插件更新 `version` / `source` / `sha256` 且校验通过后会自动合并。一个 PR 可以同时更新多个 `plugins/<id>.json`（多插件仓库一次发版），每个条目都按同样的规则单独校验。第一方插件可以在各自的 release workflow 中自动提交更新。
 
 内置资格由插件注册表决定：`index.json` 中的 `builtin` 按注册表白名单自动注入，`plugins/*.json` 不能声明该字段。
 

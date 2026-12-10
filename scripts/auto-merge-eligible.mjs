@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * 判断 bot PR 是否满足自动合并条件。
- * 只更新已有条目、version 递增、只改 version/source/sha256。
+ * 只更新已有条目、每条 version 递增、且只改 version/source/sha256。
+ * 一个 PR 可以更新多个 plugins/<id>.json（多插件同仓库发版），逐个校验。
  * 不在这里执行 merge；merge 由 workflow 用 App token 完成。
  */
 import { appendFileSync } from 'node:fs';
@@ -90,101 +91,87 @@ if ((pr.labels ?? []).some((label) => label.name === 'manual-review')) {
 }
 
 const files = await listFiles();
-if (files.length !== 1) {
-  output('false', `必须只修改一个文件，实际 ${files.length} 个`);
-  process.exit(0);
-}
-const file = files[0];
-const match = /^plugins\/([a-z0-9][a-z0-9._-]*)\.json$/.exec(file.filename);
-if (!match || file.status !== 'modified') {
-  output('false', '只允许修改已有 plugins/<id>.json');
+if (files.length === 0) {
+  output('false', 'PR 没有文件变更');
   process.exit(0);
 }
 
-const id = match[1];
-const baseFile = await api(
-  `/repos/${repo}/contents/${encodeURI(file.filename)}?ref=${pr.base.sha}`,
-);
-const headFile = await api(
-  `/repos/${repo}/contents/${encodeURI(file.filename)}?ref=${pr.head.sha}`,
-);
-if (!baseFile) {
-  output('false', '新插件首次进入 Registry，需要人工审核');
-  process.exit(0);
-}
-if (!headFile) {
-  output('false', 'PR 删除了条目文件，需要人工审核');
-  process.exit(0);
-}
-
-const base = JSON.parse(Buffer.from(baseFile.content, 'base64').toString('utf8'));
-const head = JSON.parse(Buffer.from(headFile.content, 'base64').toString('utf8'));
-
-if (base.id !== id || head.id !== id) {
-  output('false', 'id 与文件名不一致');
-  process.exit(0);
-}
-if (base.deprecated === true) {
-  output('false', '条目已 deprecated，需要人工审核');
-  process.exit(0);
-}
-if (base.repo !== head.repo) {
-  output('false', 'repo 发生变化，需要人工审核');
-  process.exit(0);
-}
-
-let baseSource;
-let headSource;
-try {
-  baseSource = new URL(base.source);
-  headSource = new URL(head.source);
-} catch {
-  output('false', 'source 不是合法 URL');
-  process.exit(0);
-}
-if (
-  baseSource.protocol !== 'https:' ||
-  headSource.protocol !== 'https:' ||
-  baseSource.hostname !== 'github.com' ||
-  headSource.hostname !== 'github.com'
-) {
-  output('false', '自动合并只支持 github.com 的 Release 资产');
-  process.exit(0);
-}
-
-let repoUrl;
-try {
-  repoUrl = new URL(base.repo);
-} catch {
-  output('false', 'repo 不是合法 URL');
-  process.exit(0);
-}
-const repoPath = repoUrl.pathname.replace(/^\/|\/$/g, '');
-if (!headSource.pathname.startsWith(`/${repoPath}/releases/download/`)) {
-  output('false', 'source 不是该仓库的 Release 资产');
-  process.exit(0);
-}
-
-if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(head.version)) {
-  output('false', 'version 不是 semver');
-  process.exit(0);
-}
-if (!newer(head.version, base.version)) {
-  output('false', `新版本 ${head.version} 不高于 ${base.version}`);
-  process.exit(0);
-}
-if (!/^[a-f0-9]{64}$/.test(head.sha256)) {
-  output('false', 'sha256 格式非法');
-  process.exit(0);
-}
-
-const ignored = new Set(['version', 'sha256', 'source']);
-for (const key of new Set([...Object.keys(base), ...Object.keys(head)])) {
-  if (ignored.has(key)) continue;
-  if (JSON.stringify(base[key]) !== JSON.stringify(head[key])) {
-    output('false', `字段 ${key} 变化，需要人工审核`);
+for (const file of files) {
+  const reason = await checkEntry(file);
+  if (reason) {
+    output('false', `${file.filename}：${reason}`);
     process.exit(0);
   }
 }
 
 output('true', '');
+
+/** 单个条目是否属于纯版本更新：通过返回 null，否则返回原因。 */
+async function checkEntry(file) {
+  const match = /^plugins\/([a-z0-9][a-z0-9._-]*)\.json$/.exec(file.filename);
+  if (!match) return '只允许提交 plugins/<id>.json';
+  if (file.status !== 'modified') return '只允许更新已有条目，新增或删除需人工审核';
+
+  const id = match[1];
+  const baseFile = await api(
+    `/repos/${repo}/contents/${encodeURI(file.filename)}?ref=${pr.base.sha}`,
+  );
+  const headFile = await api(
+    `/repos/${repo}/contents/${encodeURI(file.filename)}?ref=${pr.head.sha}`,
+  );
+  if (!baseFile) return '新插件首次进入 Registry，需要人工审核';
+  if (!headFile) return 'PR 删除了条目文件，需要人工审核';
+
+  const base = JSON.parse(Buffer.from(baseFile.content, 'base64').toString('utf8'));
+  const head = JSON.parse(Buffer.from(headFile.content, 'base64').toString('utf8'));
+
+  if (base.id !== id || head.id !== id) return 'id 与文件名不一致';
+  if (base.deprecated === true) return '条目已 deprecated，需要人工审核';
+  if (base.repo !== head.repo) return 'repo 发生变化，需要人工审核';
+
+  let baseSource;
+  let headSource;
+  try {
+    baseSource = new URL(base.source);
+    headSource = new URL(head.source);
+  } catch {
+    return 'source 不是合法 URL';
+  }
+  if (
+    baseSource.protocol !== 'https:' ||
+    headSource.protocol !== 'https:' ||
+    baseSource.hostname !== 'github.com' ||
+    headSource.hostname !== 'github.com'
+  ) {
+    return '自动合并只支持 github.com 的 Release 资产';
+  }
+
+  let repoUrl;
+  try {
+    repoUrl = new URL(base.repo);
+  } catch {
+    return 'repo 不是合法 URL';
+  }
+  const repoPath = repoUrl.pathname.replace(/^\/|\/$/g, '');
+  if (!headSource.pathname.startsWith(`/${repoPath}/releases/download/`)) {
+    return 'source 不是该仓库的 Release 资产';
+  }
+
+  if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(head.version)) {
+    return 'version 不是 semver';
+  }
+  if (!newer(head.version, base.version)) {
+    return `新版本 ${head.version} 不高于 ${base.version}`;
+  }
+  if (!/^[a-f0-9]{64}$/.test(head.sha256)) return 'sha256 格式非法';
+
+  const ignored = new Set(['version', 'sha256', 'source']);
+  for (const key of new Set([...Object.keys(base), ...Object.keys(head)])) {
+    if (ignored.has(key)) continue;
+    if (JSON.stringify(base[key]) !== JSON.stringify(head[key])) {
+      return `字段 ${key} 变化，需要人工审核`;
+    }
+  }
+
+  return null;
+}
