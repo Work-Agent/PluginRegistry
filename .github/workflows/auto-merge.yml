@@ -43,6 +43,12 @@ jobs:
           APP_CLIENT_ID: ${{ secrets.REGISTRY_APP_CLIENT_ID || vars.REGISTRY_APP_CLIENT_ID }}
           APP_PRIVATE_KEY: ${{ secrets.REGISTRY_APP_PRIVATE_KEY }}
         run: |
+          if [ -z "$APP_CLIENT_ID" ]; then
+            echo "::warning::REGISTRY_APP_CLIENT_ID is empty in this repository."
+          fi
+          if [ -z "$APP_PRIVATE_KEY" ]; then
+            echo "::warning::REGISTRY_APP_PRIVATE_KEY is empty in this repository."
+          fi
           if [ -z "$APP_CLIENT_ID" ] || [ -z "$APP_PRIVATE_KEY" ]; then
             echo "available=false" >> "$GITHUB_OUTPUT"
             echo "::warning::Auto-merge disabled: missing REGISTRY_APP_CLIENT_ID / REGISTRY_APP_PRIVATE_KEY."
