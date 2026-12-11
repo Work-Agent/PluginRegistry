@@ -1,12 +1,12 @@
 {
   "id": "dingtalk-oa",
   "name": "钉钉审批",
-  "description": "在 WorkStudio 跟进钉钉流程卡点，查找发起记录和相关流程，查看抄送、发起申请、预览附件并进行单笔或批量审批。",
-  "version": "0.2.10",
+  "description": "在 WorkStudio 汇总钉钉与邮件待办、会议邀请和 @ 我的消息，记录每日便签，并跟进、发起和处理钉钉审批。",
+  "version": "0.3.6",
   "repo": "https://github.com/Work-Agent/WorkDingTalk",
   "readme": "https://raw.githubusercontent.com/Work-Agent/WorkDingTalk/main/README.md",
-  "source": "https://github.com/Work-Agent/WorkDingTalk/releases/download/v0.2.10/dingtalk-oa-0.2.10.zip",
-  "sha256": "4383dae6a793674f3087613d8e52aaf5534bdfc5600e4f20d6bbffb6d1a4f729",
+  "source": "https://github.com/Work-Agent/WorkDingTalk/releases/download/v0.3.6/dingtalk-oa-0.3.6.zip",
+  "sha256": "2330c49a945454407397db7f9172683cba0fe9addde16b1012cf2280fcd77855",
   "icon": "clipboard-list",
   "category": "效率",
   "tags": [
