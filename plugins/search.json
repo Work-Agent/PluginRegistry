@@ -2,10 +2,10 @@
   "id": "search",
   "name": "工作区内容搜索",
   "description": "工作区全文搜索，包含 Office 正文与原文定位",
-  "version": "0.3.10",
+  "version": "0.3.11",
   "repo": "https://github.com/Work-Agent/WorkOffice",
-  "source": "https://github.com/Work-Agent/WorkOffice/releases/download/v0.3.10/search-0.3.10.zip",
-  "sha256": "5fc33338ff97bb0d4c9d03d2833ba6b8591d98940b85d6d8a5d160c525db3f3d",
+  "source": "https://github.com/Work-Agent/WorkOffice/releases/download/v0.3.11/search-0.3.11.zip",
+  "sha256": "ec66bfd58fb8780cf948ecc899c9fbe8b270233213c6e13597e7c725291ad27d",
   "icon": "file",
   "category": "办公",
   "tags": [
