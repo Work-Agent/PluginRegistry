@@ -58,6 +58,24 @@
       "builtin": true
     },
     {
+      "id": "feedback-board",
+      "name": "反馈与建议",
+      "description": "在 WorkStudio 内提交需求建议、使用 BUG 和使用咨询，支持截图与系统环境；反馈汇总到团队问题跟踪表，统一跟进。",
+      "version": "0.1.0",
+      "repo": "https://github.com/Work-Agent/WorkFeedback",
+      "readme": "https://raw.githubusercontent.com/Work-Agent/WorkFeedback/main/README.md",
+      "source": "https://github.com/Work-Agent/WorkFeedback/releases/download/v0.1.0/feedback-board-0.1.0.zip",
+      "sha256": "5e870d081370fbbfa02ba0c02e3b79312630499ad8e3a9f3cc3b2b219b2da39c",
+      "icon": "message-square",
+      "category": "效率",
+      "tags": [
+        "feedback",
+        "issue",
+        "需求",
+        "bug"
+      ]
+    },
+    {
       "id": "html-editor",
       "name": "HTML 编辑器",
       "description": "HTML 编辑器：源码编辑、分屏预览与保存",
