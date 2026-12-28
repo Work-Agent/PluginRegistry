@@ -1,0 +1,17 @@
+{
+  "id": "autonomous-learning",
+  "name": "知鉴",
+  "description": "从真实会话中沉淀可复用经验：回合后自动收集、人工审核启用、会话前检索注入并展示决策依据",
+  "version": "0.1.0",
+  "repo": "https://github.com/Work-Agent/AutonomousLearning",
+  "source": "https://github.com/Work-Agent/AutonomousLearning/releases/download/v0.1.0/autonomous-learning-0.1.0.zip",
+  "sha256": "45a6732d4c34d7539f61efb5d075504038f193c0de9a33ca200c584dd8c3e619",
+  "icon": "book",
+  "category": "效率",
+  "tags": [
+    "experience",
+    "skills",
+    "learning",
+    "memory"
+  ]
+}
