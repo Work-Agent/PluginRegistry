@@ -7,10 +7,11 @@ WorkStudio 的可安装插件清单。应用读取本仓库的 [`index.json`](in
 下表由 `npm run index` 根据 `plugins/*.json` 生成，请勿手工编辑标记区间内的内容。
 
 <!-- plugins:start -->
-> 共 10 个插件，按 id 排序；版本号链接到 zip，仓库链接到源码。安装入口是 [`index.json`](index.json)。
+> 共 11 个插件，按 id 排序；版本号链接到 zip，仓库链接到源码。安装入口是 [`index.json`](index.json)。
 
 | 插件 | 说明 | 版本 | 分类 | 标签 | 仓库 |
 | --- | --- | --- | --- | --- | --- |
+| **知鉴**<br>`autonomous-learning` | 从真实会话中沉淀可复用经验：回合后自动收集、人工审核启用、会话前检索注入并展示决策依据 | [0.1.0](<https://github.com/Work-Agent/AutonomousLearning/releases/download/v0.1.0/autonomous-learning-0.1.0.zip>) | 效率 | <code>experience</code> <code>skills</code> <code>learning</code> <code>memory</code> | [Work-Agent/AutonomousLearning](<https://github.com/Work-Agent/AutonomousLearning>) |
 | **钉钉审批**<br>`dingtalk-oa` | 在 WorkStudio 汇总钉钉与邮件待办、会议邀请和 @ 我的消息，记录每日便签，并跟进、发起和处理钉钉审批。 | [0.3.15](<https://github.com/Work-Agent/WorkDingTalk/releases/download/v0.3.15/dingtalk-oa-0.3.15.zip>) | 效率 | <code>dingtalk</code> <code>approval</code> <code>agent</code> | [Work-Agent/WorkDingTalk](<https://github.com/Work-Agent/WorkDingTalk>) |
 | **Word 文档** <code>内置</code><br>`docx` | Word 文档（.docx）：WorkStudio SDK 文档页插件。页面打开才写，Agent 写经页面队列。 | [0.3.19](<https://github.com/Work-Agent/WorkOffice/releases/download/v0.3.19/docx-0.3.19.zip>) | 文档 | <code>docx</code> <code>word</code> <code>editor</code> <code>agent</code> | [Work-Agent/WorkOffice](<https://github.com/Work-Agent/WorkOffice>) |
 | **邮件** <code>内置</code><br>`email` | IMAP 同步、SMTP 发信与本地缓存的 WorkStudio 邮件插件 | [0.3.4](<https://github.com/Work-Agent/WorkEmail/releases/download/v0.3.4/email-0.3.4.zip>) | 效率 | <code>email</code> <code>imap</code> <code>smtp</code> <code>mail</code> <code>inbox</code> | [Work-Agent/WorkEmail](<https://github.com/Work-Agent/WorkEmail>) |
